@@ -11,17 +11,14 @@
 [![Research alpha](https://img.shields.io/badge/version-0.1.3%20%7C%20research%20alpha-54766E)](pyproject.toml)
 [![BSD 3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-54766E)](LICENSE)
 
-TxID assigns the same exact identifier to the same transcript structure within a
-shared reference sequence context. It imports GTF/GFF3 models, preserves matching
-reference identifiers, and records structures and their provenance in a SQLite
-registry. Mapping tables provide common keys across samples, callers and runs.
+TxID lets groups build transcript catalogs independently and join them later.
+Given the same reference sequence collection and exon coordinates, each group
+can reproduce the same structural identifier from its GTF or GFF3. The mapping
+table links that identifier to the sample, caller and original transcript name.
 
-TxID is an identity and interoperability layer. Transcript discovery, read
-alignment and abundance estimation are performed by upstream tools.
-
-[Quick start](#quick-start) · [Documentation](docs/README.md) ·
-[CLI reference](docs/cli.md) · [Specification](docs/spec/identity-v1.md) ·
-[Contributing](CONTRIBUTING.md)
+[Quick start](#quick-start) · [CLI reference](docs/cli.md) ·
+[Identity specification](docs/spec/identity-v1.md) ·
+[Study and reproduction guide](docs/benchmark.md)
 
 ## Install
 
@@ -66,9 +63,21 @@ expected results, or follow the [tutorial](docs/tutorial.md) with your own data.
 | SQLite registry | Canonical objects, full digests, annotation contexts and provenance |
 | SVG plots | Registry summaries and gene-level transcript structures |
 
-Use `txid_form` to join exact transcript forms and `txid_sc` to compare complete
-multi-exon splice chains. Counts describe model observations, not read counts or
-TPM.
+Choose `txid_form` when a one-base change at either end should create a new
+column. Choose `txid_sc` to group multi-exon models with the same complete
+intron chain even when their ends differ. Catalog counts describe observations
+of transcript models. Read counts and abundance estimates come from upstream tools.
+
+## Catalog exchange in the study
+
+IsoQuant and StringTie produced four chromosome 22 model files from two WTC11
+replicates. With one registry per replicate, TxID assigned 1,639 source records
+to 814 distinct complete forms. A join using all exon coordinates agreed on every
+cell in the two-sample presence matrix. Of the 335 multi-exon splice chains
+shared across samples, 24 had no complete form in common.
+
+The study guide gives the input accessions, form and chain counts, annotation
+comparisons, and commands for verifying the results. [Study and reproduction guide](docs/benchmark.md)
 
 ## Identity contract
 
@@ -86,18 +95,6 @@ reference-name handling, gene assignment and the limits of fuzzy grouping. The
 [versioned specification](docs/spec/identity-v1.md), [schemas](schemas/README.md)
 and [conformance vectors](tests/conformance/exact-v1.json) define the contract.
 
-## Project layout
-
-| Directory | Contents |
-| --- | --- |
-| [`src/txid/`](src/txid/) | Python package and CLI |
-| [`tests/`](tests/) | Unit, integration and conformance tests |
-| [`examples/`](examples/minimal/README.md) | Small runnable example with expected results |
-| [`docs/`](docs/README.md) | User guides, identity specification and evaluation documentation |
-| [`schemas/`](schemas/README.md) | Canonical objects, mapping tables and SQLite schema |
-| [`benchmarks/`](benchmarks/README.md) | Evaluation scripts and selected compact reports |
-| [`workflows/`](workflows/README.md) | WDL integrations and the Snakemake benchmark workflow |
-
 ## Development and validation
 
 ```bash
@@ -110,10 +107,9 @@ CI builds source and wheel distributions, checks the installed package outside t
 checkout, and runs the tests and independent conformance check on Python 3.10 and
 3.13. See [Contributing](CONTRIBUTING.md) for the development workflow.
 
-The [benchmark guide](docs/benchmark.md) distinguishes synthetic, integration and
-fixed-model evidence. Exact identity does not establish biological correctness or
-transcript discovery accuracy. Historical results retain their original software
-versions; see the [reproducibility checklist](docs/reproducibility.md).
+For WDL integrations, benchmark scripts and other guides, see the
+[workflow index](workflows/README.md), [benchmark index](benchmarks/README.md)
+and [documentation index](docs/README.md).
 
 ## Citation and license
 

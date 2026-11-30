@@ -31,19 +31,21 @@ The specification version, identity algorithm families and software release
 number are distinct. A software update does not change an existing identifier
 family's meaning.
 
-## Evaluation and reproducibility
+## Evaluation in the GigaByte manuscript
 
-- [Benchmark guide](benchmark.md): synthetic evaluation and external comparison
-  commands, metrics and interpretation.
-- [Benchmark protocol](design/benchmark-protocol.md): separate discovery and
-  identity tracks, dataset tiers and required provenance.
-- [Benchmark workflow](../workflows/publication_benchmark/README.md): Snakemake
-  configuration and execution.
-- [Reproducibility checklist](reproducibility.md): source versions, input
-  checksums, environment records and archival requirements.
+The chromosome 22 analysis asks whether two WTC11 replicates processed in
+separate registries yield the same presence matrix under TxID and complete
+coordinate keys. Related cases test exchange between callers with a reduced
+annotation guide, independent recalculation of identifiers, and changes between
+GENCODE v29 and v49. See the [benchmark guide](benchmark.md) for the cases and
+the [reproducibility checklist](reproducibility.md) for inputs and validation.
 
-Historical execution reports retain the software versions and evidence limits of
-their original runs:
+## Historical evaluations
+
+The [benchmark protocol](design/benchmark-protocol.md) and its
+[Snakemake workflow](../workflows/publication_benchmark/README.md) document
+earlier discovery and identity comparisons. The reports below retain the
+versions and inputs used for each run.
 
 | Report | Scope |
 | --- | --- |

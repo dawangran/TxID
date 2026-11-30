@@ -2,6 +2,8 @@
 .github
 .agents
 .codex
+.aws
+.snakemake
 .pytest_cache
 __pycache__
 *.py[cod]
@@ -21,6 +23,9 @@ plan
 dist
 docs/assets
 manuscript
+*.docx
+*.pdf
+tests/test_current_only_manuscript.py
 patent
 website
 .venv
