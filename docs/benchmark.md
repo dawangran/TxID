@@ -1,6 +1,4 @@
-# Benchmark guide
-
-## TxID 0.1.3 catalog exchange
+# TxID 0.1.3 catalog exchange study
 
 The GigaByte Technical Release evaluates whether two independently built catalogs
 can exchange exact transcript-form identifiers and produce the same presence
@@ -41,7 +39,7 @@ These results measure agreement on reported coordinates. Transcript discovery
 accuracy, abundance and biological interpretation of endpoints require separate
 evidence.
 
-### Reproduce the comparisons
+## Reproduce the comparisons
 
 **From this checkout**, run the independent calculation on the versioned
 conformance vectors. It uses only Python and the files in the repository.
@@ -68,10 +66,8 @@ uncompressed [reference FASTA from ENCODE](https://www.encodeproject.org/files/G
 The real-data FASTA SHA-256 is
 `9cce8b926416dd96b152deea85188495b75f7ac8d634cc723a017067be8702b7`.
 
-## Historical evaluations
+## Earlier comparisons
 
-The [historical benchmark guide](benchmark/historical-comparisons.md) records
-the 0.1.0 structural simulation, the fixed-model gffcompare, isoSeQL and TALON
-comparisons, and the synthetic read integration workflow. It includes the
-original tool versions, parameters and commands for replaying them in fresh
-working directories.
+The earlier fixed-model comparisons with gffcompare, isoSeQL and TALON used
+different inputs and software versions. Their commands and original
+evaluation reports remain available in the [frozen benchmark documentation](https://github.com/dawangran/TxID/tree/9210b1a8329b08b204880a194f239e92fb7cab6e/docs/benchmark).

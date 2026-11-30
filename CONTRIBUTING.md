@@ -15,8 +15,7 @@ txid --version
 ```
 
 On Windows, activate the environment with `.venv\Scripts\Activate.ps1` in
-PowerShell. The core package and its unittest suite use the standard library;
-external benchmark callers require separate environments.
+PowerShell. The TxID CLI and the unittest suite use the Python standard library.
 
 ## Where changes belong
 
@@ -27,8 +26,8 @@ external benchmark callers require separate environments.
   exact-identity conformance vectors.
 - `schemas/` defines canonical objects, mapping records and the SQLite schema.
 - `docs/` contains user documentation and the versioned specification.
-- `benchmarks/` and `workflows/` contain reproducible evaluations and workflow
-  integrations; generated inputs and run outputs belong outside the source tree.
+- `benchmarks/` contains evaluation scripts and the independent exact-ID
+  calculator. `workflows/` contains the WDL integrations.
 
 ## Identity compatibility
 
@@ -69,11 +68,10 @@ The build follows the [PyPA source-to-wheel workflow](https://build.pypa.io/en/s
 
 Keep each pull request focused. Explain the problem, the resulting behavior and
 the checks you ran. Update the CLI documentation when user-visible behavior
-changes. Preserve version labels and provenance in historical benchmark reports.
+changes.
 
 Use synthetic examples in issues and tests. Do not commit manuscripts, submission
 materials, private sample identifiers, credentials, large reference genomes,
 reads, alignments, working databases or generated benchmark runs. Record public
-data accessions and checksums in manifests instead. Existing compact benchmark
-summaries are retained as reproducibility evidence. Review `git status` and the
-staged diff before committing; ignore rules do not protect files already tracked.
+data accessions and checksums in manifests instead. Review `git status` and the
+staged diff before committing.

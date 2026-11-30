@@ -9,28 +9,12 @@ dist/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
-benchmarks/results/run-*/
 benchmark-work/
 .snakemake/
 
 # Local data and generated benchmark results are not source code.
 benchmark-inputs/
-benchmarks/results/*
-!benchmarks/results/encode-gtf-full/
-benchmarks/results/encode-gtf-full/*
-!benchmarks/results/encode-gtf-full/annotation-release-v29-v49.json
-!benchmarks/results/encode-gtf-full/encode-files-checked.tsv
-!benchmarks/results/encode-gtf-full/gencode-v49-identity-view-audit.json
-!benchmarks/results/encode-gtf-full/identity-partitions.json
-!benchmarks/results/encode-gtf-full/identity-view-audit.json
-!benchmarks/results/encode-gtf-full/invariance-summary.json
-!benchmarks/results/encode-gtf-full/isoseql-compat-audit.json
-!benchmarks/results/encode-gtf-full/talon-model-extraction-audit.json
-!benchmarks/results/encode-gtf-full/txid-shuffled-recovery-audit.json
-!benchmarks/results/encode-gtf-full/txid-sorted-recovery-audit.json
-!benchmarks/results/encode-gtf-full/v49-pacbio-r3-classification-only-audit.json
-!benchmarks/results/independent-identity-2026-09-23.json
-!benchmarks/results/simulation-summary.json
+benchmarks/results/
 
 # Authoring, presentation, and local-agent material are maintained separately.
 /*.docx

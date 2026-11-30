@@ -11,19 +11,16 @@
 [![Research alpha](https://img.shields.io/badge/version-0.1.3%20%7C%20research%20alpha-54766E)](pyproject.toml)
 [![BSD 3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-54766E)](LICENSE)
 
-TxID lets groups build transcript catalogs independently and join them later.
-Given the same reference sequence collection and exon coordinates, each group
-can reproduce the same structural identifier from its GTF or GFF3. The mapping
-table links that identifier to the sample, caller and original transcript name.
-
-[Quick start](#quick-start) · [CLI reference](docs/cli.md) ·
-[Identity specification](docs/spec/identity-v1.md) ·
-[Study and reproduction guide](docs/benchmark.md)
+TxID gives the same transcript structure the same identifier across GTF and GFF3
+files on the same reference sequence collection. You can process samples in
+separate SQLite registries, then join their mapping tables using the exact form
+or splice-chain identifier. The mappings retain each model’s sample, caller and
+original transcript name.
 
 ## Install
 
-Requires **Python 3.10+**; no third-party runtime dependencies. Version **0.1.3**
-is a research alpha. Install from source:
+From a clone of this repository, install TxID with Python 3.10 or later. The
+runtime uses only the standard library.
 
 ```bash
 git clone https://github.com/dawangran/TxID.git
@@ -34,88 +31,46 @@ python -m pip install .
 txid --version
 ```
 
-For Windows activation, the Conda recipe and container usage, see
-[installation](docs/installation.md).
-
 ## Quick start
 
-Run the included synthetic example after installation:
+Run these commands from the checkout using the bundled synthetic reference and
+caller models. The outputs go into a new temporary directory.
 
 ```bash
-python examples/minimal/run.py
+out=$(mktemp -d)
+txid init --db "$out/cohort.sqlite" --fasta examples/minimal/reference.fa \
+  --assembly demo --annotation examples/minimal/reference.gtf --annotation-name demo-v1
+txid add --db "$out/cohort.sqlite" --input examples/minimal/caller.gtf \
+  --sample sample1 --tool demo --annotation-name demo-v1 \
+  --output-gtf "$out/models.txid.gtf" --mapping "$out/mapping.tsv"
+txid export --db "$out/cohort.sqlite" --catalog "$out/catalog.tsv"
+txid validate --db "$out/cohort.sqlite"
+head -n 2 "$out/mapping.tsv"
 ```
 
-It initializes a registry, imports nine models, exports a catalog, validates the
-stored identities and draws a gene view. Results go into a fresh temporary
-directory whose path is printed. The script checks the expected outputs and a
-repeated import; no genome download or external caller is needed.
+This example imports nine transcript models. The rewritten GTF preserves matching
+reference names. The mapping TSV connects each original transcript to its exact
+keys, and the catalog TSV counts model observations by form. The automated
+example also checks repeated imports and plots the models. [Example and expected outputs](examples/minimal/README.md)
 
-Open the [example guide](examples/minimal/README.md) to inspect the inputs and
-expected results, or follow the [tutorial](docs/tutorial.md) with your own data.
+## Choose a join key
 
-## What you get
-
-| Output | Purpose |
+| Mapping column | What a shared key means |
 | --- | --- |
-| Rewritten GTF | Reference or TxID identifiers with classifications and upstream attributes |
-| Mapping TSV | Original identifiers linked to exact forms and splice chains |
-| Cohort catalog TSV | Shared structures with observation, sample and tool counts |
-| SQLite registry | Canonical objects, full digests, annotation contexts and provenance |
-| SVG plots | Registry summaries and gene-level transcript structures |
+| `txid_form` | Same complete multi-exon form, including both ends (TF1), or the same single-exon interval (SE1). |
+| `txid_sc` | Same complete multi-exon intron chain (SC1). Ends can differ. Single-exon models have no splice-chain key. |
 
-Choose `txid_form` when a one-base change at either end should create a new
-column. Choose `txid_sc` to group multi-exon models with the same complete
-intron chain even when their ends differ. Catalog counts describe observations
-of transcript models. Read counts and abundance estimates come from upstream tools.
+Exact keys include the reference fingerprint, contig and strand. Annotation
+releases can change a model’s classification while its exact key stays the same.
+[Identity specification](docs/spec/identity-v1.md) · [Schemas](schemas/README.md)
 
-## Catalog exchange in the study
+## Documentation
 
-IsoQuant and StringTie produced four chromosome 22 model files from two WTC11
-replicates. With one registry per replicate, TxID assigned 1,639 source records
-to 814 distinct complete forms. A join using all exon coordinates agreed on every
-cell in the two-sample presence matrix. Of the 335 multi-exon splice chains
-shared across samples, 24 had no complete form in common.
+- [Installation](docs/installation.md) covers Windows, Conda and the container.
+- [Tutorial](docs/tutorial.md) and [CLI reference](docs/cli.md) cover your own files, batch imports, exports and plots.
+- [WDL workflows](workflows/README.md) run TxID on multiple annotations.
+- [Study and reproduction guide](docs/benchmark.md) documents the two-replicate catalog exchange and its validation.
+- [Contributing](CONTRIBUTING.md) explains development, testing and independent conformance checks.
 
-The study guide gives the input accessions, form and chain counts, annotation
-comparisons, and commands for verifying the results. [Study and reproduction guide](docs/benchmark.md)
-
-## Identity contract
-
-- **SC1** identifies an exact multi-exon splice chain; **TF1** also includes its
-  transcript ends. **SE1** identifies an exact single-exon interval.
-- Exact IDs include the reference sequence fingerprint, contig and strand.
-  Annotation versions affect classification and aliases, not exact identity.
-- Exact matching is the default. Optional fuzzy **FC1** groups retain the exact
-  IDs; **FC1** groups and **GL1** loci are registry-managed accessions.
-- Different reference contexts cannot be silently combined. Identical assembly
-  labels alone do not establish the same context.
-
-See [identity and output semantics](docs/identity.md) for coordinate rules,
-reference-name handling, gene assignment and the limits of fuzzy grouping. The
-[versioned specification](docs/spec/identity-v1.md), [schemas](schemas/README.md)
-and [conformance vectors](tests/conformance/exact-v1.json) define the contract.
-
-## Development and validation
-
-```bash
-python -m pip install -e .
-python -m unittest discover -s tests -v
-python -I benchmarks/independent_identity.py conformance --vectors tests/conformance/exact-v1.json
-```
-
-CI builds source and wheel distributions, checks the installed package outside the
-checkout, and runs the tests and independent conformance check on Python 3.10 and
-3.13. See [Contributing](CONTRIBUTING.md) for the development workflow.
-
-For WDL integrations, benchmark scripts and other guides, see the
-[workflow index](workflows/README.md), [benchmark index](benchmarks/README.md)
-and [documentation index](docs/README.md).
-
-## Citation and license
-
-Record the software version and source commit when reporting results.
-[CITATION.cff](CITATION.cff) provides software citation metadata.
-TxID is distributed under the [BSD 3-Clause license](LICENSE).
-
-Use [GitHub issues](https://github.com/dawangran/TxID/issues/new/choose) for bug
-reports and feature requests.
+TxID is distributed under the [BSD 3-Clause license](LICENSE). For citation,
+record the software version and source commit. [Citation metadata](CITATION.cff)

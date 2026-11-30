@@ -1,34 +1,23 @@
 # Benchmarks and verification
 
-These scripts evaluate identity behavior and interoperability. They do not change
-the production identity rules. Start with the [benchmark guide](../docs/benchmark.md)
-for evaluated datasets, parameters and limitations.
+These scripts check the identities that TxID assigns to reported transcript
+models. The [benchmark guide](../docs/benchmark.md) describes the datasets,
+expected results, and replay from saved models.
 
 | Task | Entry point |
 | --- | --- |
 | Defined synthetic structures and boundary perturbations | `run_simulation.py` |
 | Independent exact-ID calculation and conformance | [independent_identity.py](independent_identity.py), [guide](../docs/independent-identity.md) |
-| Fixed-model comparisons | `prepare_external_comparison.py`, `run_gffcompare_comparison.py`, `run_isoseql_comparison.py`, `evaluate_external_comparison.py` |
-| Bounded real-read IsoQuant–StringTie case | `run_real_interop_callers.py`, `evaluate_real_interop.py` |
+| Compare records from IsoQuant and StringTie | [evaluate_real_interop.py](evaluate_real_interop.py) |
 | Same-assembly GENCODE release comparison | `run_annotation_release_case.py` uses `annotation_release_metrics.py` |
 | Full and masked reference annotations on the same reads | `run_masked_reference_case.py`, `masked_reference_metrics.py` |
 | Independent biological replicates, presence matrices and registry import order | `run_cross_sample_case.py`, `cross_sample_metrics.py`, `audit_cross_sample_registry.py` |
-| Multi-caller workflow with manifests | [Snakemake workflow](../workflows/publication_benchmark/README.md) |
 
 Run the independent conformance check from the repository root:
 
 ```bash
 python -I benchmarks/independent_identity.py conformance --vectors tests/conformance/exact-v1.json
 ```
-
-The real-read runner requires Python 3.11+ and separately installed alignment and
-caller tools. Each script documents its arguments through `--help`.
-
-`results/` contains an explicit allowlist of small, recorded reports. Their
-versions, checksums and provenance describe the original runs; new code or a
-documentation move does not retroactively update those results. Generate new
-runs in separate directories, and record their inputs and commands. Large input
-data, transient databases and generated outputs belong outside Git.
 
 ## Run an experiment from a source checkout
 
@@ -55,7 +44,7 @@ python benchmarks/run_annotation_release_case.py \
   --protocol "$PROTOCOL" --txid-source . --output "$RUN/releases"
 ```
 
-**Masked annotation and second replicate.** These historical runners lock input
+**Masked annotation and second replicate.** These runners check input
 checksums. Supply the complete public FASTQs for ENCFF105WIJ and ENCFF212HLP,
 the complete FASTA and the original chr22 GENCODE v29 identity-view GTF. For the
 second replicate also supply the two ENCODE file metadata JSONs with embedded
@@ -100,19 +89,5 @@ runtime source, FASTA and four baseline SQLite registries. See the
 records, including command logs and prepared manifests, contain absolute paths
 to support verification on the run machine. Keep those working directories local.
 
-## Replay the November 2026 research compendium
-
-For the recorded TxID 0.1.3 experiments, extract
-`TxID_0.1.3_research_compendium.zip` and run the following from the directory
-containing its `QUICKSTART.md`. This command uses Python 3.10+ and the bundled
-inputs. It verifies checksums, checks the simulated assignments and regenerates
-the two-sample matrices offline.
-
-```sh
-python -B scripts/check_compendium.py --work compact-replay
-```
-
-The archived matrix comparison covers 814 complete forms, 335 shared between
-the two samples, and 1,628 cells per representation. The compendium quickstart
-also documents the optional replay with the complete FASTA and the pinned
-wheel to build fresh per-sample registries from the archived caller GTFs.
+The earlier comparator scripts and recorded outputs are available in the
+[archived benchmark tree](https://github.com/dawangran/TxID/tree/9210b1a8329b08b204880a194f239e92fb7cab6e/benchmarks).

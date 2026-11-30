@@ -8,11 +8,8 @@ specification, canonical schema and existing golden vectors; production
 `identity.py` was not copied. This is implementation separation within the same
 project, not a claim of an external replication or independent authorship.
 
-The purpose is to test whether coordinates obtained through a separate reader
-produce the same exact canonical bytes and identifiers. This supplements the
-older fixed-model scorer, which reuses the production TxID parser. It does not
-evaluate transcript discovery, biological truth, gene assignment or abundance.
-The original golden vectors and historical benchmark outputs remain unchanged.
+The verifier checks whether exon coordinates obtained through its own reader
+produce the expected canonical bytes, full SHA-256 digests and public IDs.
 
 ## Importable API
 
@@ -137,14 +134,10 @@ Without that option JSON goes to stdout; diagnostics go to stderr. Exit codes
 are 0 for success, 1 for a conformance mismatch, and 2 for invalid input or I/O
 failure.
 
-## Recorded verification
+## Tests
 
-The new compact conformance result is
-`benchmarks/results/independent-identity-2026-09-23.json`, included in the explicit
-allowlist of compact verification reports. It covers the existing
-three vectors and five non-null identities: positive-strand SC1/TF1,
-negative-strand SC1/TF1, and single-exon SE1. Exact canonical JSON, full SHA-256
-and public identifiers all match. It does not amend prior benchmark results.
+The [conformance vectors](../tests/conformance/exact-v1.json) cover
+positive- and negative-strand SC1/TF1 identities and a single-exon SE1 identity.
 
 The separate automated tests run with:
 

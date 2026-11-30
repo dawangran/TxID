@@ -1,54 +1,34 @@
 # Reproducibility checklist
 
-## GigaByte manuscript evaluation
+## Reproduce the TxID 0.1.3 study
 
-The TxID 0.1.3 catalog exchange uses four chromosome 22 model files from two
-WTC11 replicates (ENCODE experiment `ENCSR309IKK`, read files `ENCFF105WIJ`
-and `ENCFF212HLP`). IsoQuant and StringTie used the GENCODE v29 chromosome 22
-guide. Identity calculation uses the full GRCh38 no-alt FASTA.
+Choose the check that corresponds to the claim you want to verify.
 
-| Check | What to reproduce |
-| --- | --- |
-| Sample catalogs | Import each replicate into a separate registry. Map the TxID and complete-coordinate column keys one to one and compare all 1,639 record assignments and all 1,628 binary presence cells. |
-| Independent calculation | Run the compendium's full-reference replay to verify 3,199 identifier assignments from the four GTFs and FASTA. |
-| Reduced guide | Withhold 922 of 4,613 distinct v29 forms and their aliases, then compare both callers on the first replicate's primary chromosome 22 alignments. |
-| Annotation releases | Compare the chromosome 22 models from v29 and v49 in one sequence context. Count shared structures and equal-coordinate record pairs separately because a structure can have multiple annotation records. |
+| Check | Required inputs | What it verifies |
+| --- | --- | --- |
+| Exact v1 conformance | The calculator and golden vectors in this repository | Canonical serialization, full digests and public IDs for the supplied example objects and reference fingerprint. |
+| Compact study replay | The release-specific research compendium and Python 3.10+ | Checksums, independent parsing of the saved model evidence and agreement of the TxID and coordinate-key matrices. |
+| Full-reference replay | The compendium and the exact uncompressed GRCh38 no-alt FASTA | Independent calculation of the fingerprint and real-model assignments from sequence and exon records. The bundled wheel also enables a fresh run of the two sample registries. |
+| Reconstruct the caller GTFs | The original ENCODE reads, complete FASTA, GENCODE guide and recorded aligner and caller environments | Upstream alignment and reconstruction of the models used in the exchange. The compendium methods specify the original commands and input selections. |
 
-The release-specific research compendium contains the saved models, mappings,
-matrices, expected results and input checksums. The full FASTA is a separate
-input for verifying the reference fingerprint. See the
-[benchmark guide](benchmark.md) and the [independent calculator guide](independent-identity.md).
+The study guide gives the frozen software revision, input accessions, expected
+counts, archive and FASTA checksums, and replay entry points. The independent
+calculator guide specifies the supported inputs for the verifier in this
+checkout. [Study guide](benchmark.md) · [Independent calculator](independent-identity.md)
 
-## Software and conformance
+## Validate the software
 
-- Identity specification: [normative draft 1.0.1](spec/identity-v1.md);
-  the 2026-09-23 clarification records existing fuzzy bridge behavior without
-  changing identity algorithms or cluster memberships.
-- Registry schema: `schemas/registry-v1.sql`.
-- Machine-readable canonical and mapping schemas: `schemas/*.schema.json`.
-- Golden vectors: `tests/conformance/exact-v1.json`.
-- Test command: `PYTHONPATH=src python -m unittest discover -s tests -v`.
-- Runtime dependencies: Python standard library only; Python >=3.10.
-- License: BSD-3-Clause.
-- Conda recipe: `conda-recipe/meta.yaml`, aligned with the current 0.1.3 package.
-  `tests/test_packaging.py` checks recipe, project and runtime version consistency.
+Run the test suite from the repository root using Python 3.10 or later.
 
-## Historical evaluations
+```sh
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
 
-The structure-only simulation and fixed-model comparator runs have their own
-inputs, versions, and seeds. The [benchmark scripts](../benchmarks/README.md)
-and [checked reports](../benchmarks/results/) retain their provenance. The
-external evaluator used order seed 20260731. The synthetic isoSeQL evaluation
-used generated SQANTI3-compatible fixtures.
+- Check the [identity specification](spec/identity-v1.md) and [golden vectors](../tests/conformance/exact-v1.json) when implementing an exact ID family.
+- Verify stored objects and mapping fields against the [machine-readable schemas](../schemas/).
+- Record the source revision, distribution version and options with each run. The [Conda recipe](../conda-recipe/meta.yaml) specifies the package version and [packaging tests](../tests/test_packaging.py) check its consistency.
+- Record the reference fingerprint, annotation fingerprint, exact input checksums and upstream tool versions. For stochastic data generation, also record the seed.
+- For containerized runs, record the published image digest and pass it to WDL through `docker_image`. The [Dockerfile](../Dockerfile) specifies the base image used to build the final image.
 
-## Release records
-
-Before a publication release, record the software and benchmark archive identifiers,
-source commit, input checksums, and external comparator versions. Record the
-immutable digest of the published final container for an archival run. The
-Dockerfile pins an existing TxID/JupyterLab
-base image by digest and installs the current TxID wheel on top; that base digest
-does not identify the final image. The WDL defaults to the current image tag and
-accepts an explicit `docker_image` value, which should use the final published
-image digest for archival execution. Historical benchmark results labelled TxID
-0.1.0 retain that version and are not relabelled by packaging updates.
+Earlier simulation and external-comparison reports retain their original inputs,
+seeds and software versions in the [archived evaluation snapshot](https://github.com/dawangran/TxID/tree/9210b1a8329b08b204880a194f239e92fb7cab6e/benchmarks).
